@@ -50,7 +50,9 @@ jobs:
       - run: npm pack --pack-destination /tmp
       - run: |
           cd /tmp && npm init -y >/dev/null && npm install /tmp/hoppr-*.tgz
-          ./node_modules/.bin/hoppr --store /tmp/store init
-          ./node_modules/.bin/hoppr --store /tmp/store add "ci smoke test"
-          ./node_modules/.bin/hoppr --store /tmp/store search smoke --scope all
+          printf 'Hoppr install smoke test.\n' > smoke.md
+          ./node_modules/.bin/hoppr --store /tmp/store init --no-daemon
+          ./node_modules/.bin/hoppr --store /tmp/store add smoke.md
+          ./node_modules/.bin/hoppr --store /tmp/store --json search smoke --scope all | jq -e 'any(.data[]; .title == "smoke.md")'
           ./node_modules/.bin/hoppr --store /tmp/store doctor
+        env: { HOPPR_NO_LLM: '1', HOPPR_EMBED_PROVIDER: 'none' }
